@@ -6,6 +6,9 @@ Build-Depends: debhelper-compat (= 13), dh-sequence-python3, dh-sequence-install
                nodejs (>= 20.19), python3-pytest, python3-aiohttp, python3-socketio
 Standards-Version: 4.7.2
 Rules-Requires-Root: no
+Homepage: https://github.com/bitkeeper/peppy-http
+Vcs-Browser: https://github.com/bitkeeper/peppy-http
+Vcs-Git: https://github.com/bitkeeper/peppy-http.git
 
 Package: peppy-http
 Architecture: all
