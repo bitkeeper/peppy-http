@@ -22,6 +22,24 @@ test('needle moves in whole degrees and stays within its angles', () => {
   expect(position.angle).toBeLessThanOrEqual(45);
 });
 
+test('moves tells whether set does anything, for every jump', () => {
+  const needle = { channel: 2 as const, x: 0, y: 0, start: 45, stop: -45, flip: false };
+  const meter: CircularMeter = { ...base, type: 'circular', needles: [needle], stepsPerDegree: 2, distance: 10, range: 90 };
+  for (let from = 0; from <= 100; from += 1.7) {
+    for (let to = 0; to <= 100; to += 1.3) {
+      const position = new NeedlePosition(meter, needle);
+      position.set(from);
+      const { angle } = position;
+      const moves = position.moves(to);
+      expect(position.angle).toBe(angle);
+      if (!moves) {
+        expect(position.set(to)).toBe(false);
+        expect(position.angle).toBe(angle);
+      }
+    }
+  }
+});
+
 function linear(direction: Direction, single = false): LinearMeter {
   const indicators = [{ channel: 0 as const, x: 10, y: 5, flip: false }, { channel: 1 as const, x: 200, y: 5, flip: true }];
   return { ...base, type: 'linear', direction, single, lengths: [1, 10, 20, 50], indicators };

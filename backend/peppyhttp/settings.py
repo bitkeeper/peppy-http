@@ -5,7 +5,7 @@ from configparser import ConfigParser
 from dataclasses import dataclass, fields
 from pathlib import Path
 
-VERSION = '0.1.0'
+VERSION = '0.1.1'
 _ROOT = Path(__file__).resolve().parents[2]
 UI_DIR = Path(os.environ.get('PEPPY_HTTP_UI_DIR', _ROOT / 'ui' / 'dist'))
 CONFIG_FILE = os.environ.get('PEPPY_HTTP_CONFIG', '/etc/peppy-http/peppy-http.conf')

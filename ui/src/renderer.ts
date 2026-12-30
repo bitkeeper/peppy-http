@@ -3,7 +3,11 @@
 import { linearStep, linearVisible, NeedlePosition } from './position';
 import type { CircularMeter, Image, Levels, LinearMeter, Meter } from './types';
 
-type Update = (levels: Levels) => void;
+interface Update {
+  /** Whether these levels need a draw. */
+  moves(levels: Levels): boolean;
+  draw(levels: Levels): void;
+}
 
 export class Renderer {
   private updates: Update[] = [];
@@ -37,8 +41,13 @@ export class Renderer {
     this.updates = updates;
   }
 
+  /** Many levels are too close to the last ones to move anything: they don't need a frame. */
+  moves(levels: Levels): boolean {
+    return this.updates.some((update) => update.moves(levels));
+  }
+
   setLevels(levels: Levels) {
-    for (const update of this.updates) update(levels);
+    for (const update of this.updates) update.draw(levels);
   }
 
   private circular(meter: CircularMeter, image: (i: Image, x: number, y: number, m?: boolean) => HTMLElement,
@@ -54,7 +63,10 @@ export class Renderer {
         element.style.transform = `rotate(${-position.angle}deg)${needle.flip ? ' scaleX(-1)' : ''}`;
       };
       draw();
-      updates.push((levels) => { if (position.set(levels[needle.channel])) draw(); });
+      updates.push({
+        moves: (levels) => position.moves(levels[needle.channel]),
+        draw: (levels) => { if (position.set(levels[needle.channel])) draw(); },
+      });
       layers.push(element);
     }
   }
@@ -71,8 +83,9 @@ export class Renderer {
       const element = image(meter.indicator, 0, 0, true);
       clip.append(element);
       let current = -1;
-      const update: Update = (levels) => {
-        const step = linearStep(meter, levels[indicator.channel]);
+      const stepOf = (levels: Levels) => linearStep(meter, levels[indicator.channel]);
+      const draw = (levels: Levels) => {
+        const step = stepOf(levels);
         if (step === current) return;
         current = step;
         const v = linearVisible(meter, indicator, step);
@@ -83,8 +96,8 @@ export class Renderer {
         element.style.transform =
           `translate(${v.left - v.x - x}px, ${v.top - v.y - y}px)${indicator.flip ? ' scaleX(-1)' : ''}`;
       };
-      update([0, 0, 0]);
-      updates.push(update);
+      draw([0, 0, 0]);
+      updates.push({ moves: (levels) => stepOf(levels) !== current, draw });
       layers.push(clip);
     }
   }

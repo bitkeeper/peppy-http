@@ -21,10 +21,19 @@ export class NeedlePosition {
     return this.needle.start + this.index * this.step;
   }
 
+  private target(level: number): number {
+    return Math.min((level * this.meter.range) / 100, this.count - 1);
+  }
+
+  /** Whether `set` would do anything. Changes nothing itself. */
+  moves(level: number): boolean {
+    return Math.trunc(this.target(level)) !== this.degree;
+  }
+
   /** True when the needle moved. */
   set(level: number): boolean {
-    const target = Math.min((level * this.meter.range) / 100, this.count - 1);
-    if (Math.trunc(target) === this.degree) return false;
+    if (!this.moves(level)) return false;
+    const target = this.target(level);
     const steps = this.meter.stepsPerDegree;
     const moved = Math.trunc(Math.abs(target - this.degree)) * steps;
     const index = this.degree * steps + (moved > 0 ? moved - 1 : 0) * Math.sign(target - this.degree);

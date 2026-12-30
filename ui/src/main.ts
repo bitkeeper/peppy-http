@@ -27,7 +27,7 @@ const minFrame = 1000 / positive('fps', 30);
 /** Only the newest levels are drawn: older ones are overwritten when drawing is too slow. */
 function receive(levels: Levels) {
   latest = levels;
-  if (pending) return;
+  if (pending || !renderer.moves(levels)) return;
   pending = true;
   const wait = lastDraw + minFrame - performance.now() - 4; // the frame itself comes a little later
   if (wait > 0) setTimeout(() => requestAnimationFrame(draw), wait);
@@ -40,9 +40,31 @@ function draw(now: number) {
   renderer.setLevels(latest);
 }
 
-function connect() {
+/**
+ * Calls back when the page comes into view or goes out of it: another tab, or an iframe that is scrolled away or has
+ * `display: none`. A page can't see that something covers it, or `visibility: hidden` and `opacity: 0` on its iframe.
+ */
+function watchVisible(changed: (visible: boolean) => void) {
+  let inView = false;
+  let visible = false;
+  const update = () => {
+    const now = inView && !document.hidden;
+    if (now === visible) return;
+    visible = now;
+    changed(visible);
+  };
+  document.addEventListener('visibilitychange', update);
+  new IntersectionObserver((entries) => {
+    inView = entries[entries.length - 1].isIntersecting;
+    update();
+  }).observe(document.documentElement);
+}
+
+/** The connection, not opened yet. */
+function levelSocket() {
   const delay = positive('delay', 0);
-  const socket = io({ path: new URL('socket.io', document.baseURI).pathname, transports: ['websocket'] });
+  const socket = io({ path: new URL('socket.io', document.baseURI).pathname, transports: ['websocket'],
+                      autoConnect: false });
   socket.on('levels', (levels: Levels) => {
     if (delay) setTimeout(receive, delay, levels);
     else receive(levels);
@@ -52,8 +74,9 @@ function connect() {
     message.textContent = 'No connection, retrying…';
     receive([0, 0, 0]);
   };
-  socket.on('disconnect', lost);
+  socket.on('disconnect', (reason) => { if (reason !== 'io client disconnect') lost(); });
   socket.on('connect_error', lost);
+  return socket;
 }
 
 async function json<T>(url: string): Promise<T> {
@@ -89,6 +112,7 @@ async function start() {
   const url = (file: string) => `skins/${encodeURIComponent(name)}/${encodeURIComponent(file)}`;
 
   let shown = '';
+  let visible = false;
   const next = async () => {
     const meter = names.next().value;
     if (meter === shown) return;
@@ -102,9 +126,15 @@ async function start() {
   await next();
   if (choice === 'random' || choice.includes(',')) {
     const interval = positive('interval', defaults.interval) * 1000;
-    setInterval(() => { if (!document.hidden) next().catch(console.warn); }, interval);
+    setInterval(() => { if (visible) next().catch(console.warn); }, interval);
   }
-  if (!fixed) connect();
+  // a page nobody sees doesn't need levels; without pages the server doesn't read the FIFO either
+  const socket = fixed ? undefined : levelSocket();
+  watchVisible((now) => {
+    visible = now;
+    if (visible) socket?.connect();
+    else socket?.disconnect();
+  });
 }
 
 // lets the application around an iframe react to a tap
