@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>peppy-http demo</title>
+    <style>
+      body { margin: 0; padding: 1rem; background: linear-gradient(135deg, #243447, #141d26); color: #e8eaed;
+             font: 16px system-ui, sans-serif; min-height: 100vh; box-sizing: border-box; }
+      h1 { font-size: 1.3rem; margin: 0 0 .75rem; }
+      p { color: #aeb8c2; margin: .5rem 0 1rem; overflow-wrap: anywhere; }
+      a { color: #8ecbff; }
+      select { font: inherit; padding: .4rem; }
+      label { margin-right: 1rem; }
+      iframe { border: 0; display: block; width: 100%; height: 100%; }
+      #main { width: min(800px, 100%); height: 480px; resize: both; overflow: hidden; border: 1px solid #5b6b7a;
+              box-sizing: border-box; padding: 0 0 14px; }
+      .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 1rem; }
+      .row div { height: 200px; }
+    </style>
+  </head>
+  <body>
+    <h1>peppy-http in iframes</h1>
+    <label>Folder <select id="folder"></select></label>
+    <label>Meter <select id="meter"></select></label>
+    <p>Drag the lower right corner to resize. Address: <a id="link"></a></p>
+    <div id="main"><iframe title="Selected meter"></iframe></div>
+    <div class="row">
+      <div><iframe title="Bar meter" src="./?folder=800x480&meter=bar&bg=transparent"></iframe></div>
+      <div><iframe title="Vintage meter" src="./?folder=800x480&meter=vintage&bg=transparent"></iframe></div>
+      <div><iframe title="Random meter" src="./?folder=1280x400&meter=random&interval=10&bg=transparent"></iframe></div>
+    </div>
+    <script type="module">
+      const folder = document.querySelector('#folder'), meter = document.querySelector('#meter');
+      const link = document.querySelector('#link'), frame = document.querySelector('#main iframe');
+      const { folders, defaults } = await (await fetch('api/skins')).json();
+      folder.append(...folders.map((f) => new Option(f.name)));
+      folder.value = defaults.folder;
+      const show = () => {
+        const url = `./?${new URLSearchParams({ folder: folder.value, meter: meter.value, bg: 'transparent' })}`;
+        frame.src = link.href = url;
+        link.textContent = link.href;
+      };
+      const fill = () => {
+        const names = folders.find((f) => f.name === folder.value)?.meters ?? [];
+        meter.replaceChildren(...['random', ...names].map((n) => new Option(n)));
+        if (names.includes('blue')) meter.value = 'blue';
+        show();
+      };
+      folder.onchange = fill;
+      meter.onchange = show;
+      fill();
+    </script>
+  </body>
+</html>

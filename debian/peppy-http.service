@@ -1,0 +1,19 @@
+[Unit]
+Description=PeppyMeter skins in the browser
+Documentation=file:///usr/share/doc/peppy-http/README.md
+After=network.target
+
+[Service]
+User=peppy-http
+Group=peppy-http
+Environment=PEPPY_HTTP_UI_DIR=/usr/share/peppy-http/ui
+ExecStart=/usr/bin/python3 /usr/share/peppy-http/backend/main.py
+Restart=on-failure
+RestartSec=5
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+# no PrivateTmp or DynamicUser: the FIFO and the gain file of moOde are in the real /tmp
+
+[Install]
+WantedBy=multi-user.target

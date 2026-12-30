@@ -1,0 +1,5 @@
+peppy-http (0.1.0) trixie; urgency=medium
+
+  * First version: circular and linear PeppyMeter skins in the browser.
+
+ -- bitkeeper <bitkeeper@users.noreply.github.com>  Tue, 29 Dec 2026 19:00:00 +0100

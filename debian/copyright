@@ -1,0 +1,9 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: peppy-http
+
+Files: *
+Copyright: 2026 bitkeeper
+           2016-2024 PeppyMeter <peppy.player@gmail.com>
+License: GPL-3.0-only
+ On Debian systems the full text of the GNU General Public License version 3
+ is in /usr/share/common-licenses/GPL-3.

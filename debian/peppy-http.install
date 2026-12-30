@@ -1,0 +1,3 @@
+backend/peppyhttp/*.py usr/share/peppy-http/backend
+ui/dist/* usr/share/peppy-http/ui
+config/peppy-http.conf etc/peppy-http

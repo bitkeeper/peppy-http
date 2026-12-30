@@ -1,0 +1,17 @@
+Source: peppy-http
+Section: sound
+Priority: optional
+Maintainer: bitkeeper <bitkeeper@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), dh-sequence-python3, dh-sequence-installsysusers, python3,
+               nodejs (>= 20.19), python3-pytest, python3-aiohttp, python3-socketio
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+
+Package: peppy-http
+Architecture: all
+Depends: ${misc:Depends}, ${python3:Depends}, python3-aiohttp, python3-socketio, peppy-alsa
+Recommends: peppy-meter
+Description: PeppyMeter skins in a web browser
+ Shows the VU meter skins of PeppyMeter in a web browser, at a URL or in an
+ iframe of another application, without needing X. The levels come from the
+ FIFO of peppy-alsa.

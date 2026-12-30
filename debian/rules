@@ -1,0 +1,29 @@
+#!/usr/bin/make -f
+include /usr/share/dpkg/pkg-info.mk
+
+# one version: debian/changelog, settings.py and ui/package.json
+ifneq ($(shell sed -n "s/^VERSION = '\(.*\)'/\1/p" backend/peppyhttp/settings.py),$(DEB_VERSION))
+$(error the version in settings.py differs from debian/changelog)
+endif
+ifneq ($(shell sed -n 's/^  "version": "\(.*\)",/\1/p' ui/package.json),$(DEB_VERSION))
+$(error the version in ui/package.json differs from debian/changelog)
+endif
+
+%:
+	dh $@
+
+# npm ci needs internet
+override_dh_auto_build:
+	cd ui && npm ci --no-fund --no-audit && npm run build
+
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	cd backend && PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider tests
+	cd ui && npm test
+endif
+
+# keeps ui/dist, which a server started from this folder uses
+override_dh_auto_clean:
+
+override_dh_python3:
+	dh_python3 /usr/share/peppy-http/backend
